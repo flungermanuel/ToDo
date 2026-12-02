@@ -14,10 +14,20 @@ interface NewTodoFormProps {
   defaultDate: IsoDate
   /** Wird nach dem Anlegen aufgerufen, z. B. um die Kategorie aufzuklappen */
   onAdded?: (categoryId: string) => void
+  /** Kategorie, auf die die Liste gerade gefiltert ist (nur Tagesansicht) */
+  filterId?: string | null
+  /** Klick auf einen Chip: Filter auf diese Kategorie setzen bzw. (zweiter Klick) aufheben */
+  onFilterChange?: (categoryId: string | null) => void
 }
 
 // "Neues Todo" mit Datum (Standard: angezeigter Tag) und Kategorie-Chips.
-export function NewTodoForm({ categories, defaultDate, onAdded }: NewTodoFormProps) {
+export function NewTodoForm({
+  categories,
+  defaultDate,
+  onAdded,
+  filterId,
+  onFilterChange
+}: NewTodoFormProps) {
   const today = useToday()
   const [categoryId, setCategoryId] = useLastCategory(categories)
   // Nur gesetzt, wenn man bewusst ein anderes Datum gewählt hat; gilt für das nächste Todo
@@ -46,7 +56,12 @@ export function NewTodoForm({ categories, defaultDate, onAdded }: NewTodoFormPro
       <CategoryChips
         categories={categories}
         value={categoryId}
-        onChange={setCategoryId}
+        onChange={(id) => {
+          setCategoryId(id)
+          // Ein Klick wählt die Kategorie für neue Todos und filtert die Liste darauf;
+          // erneuter Klick auf die gefilterte Kategorie hebt den Filter auf.
+          onFilterChange?.(id === filterId ? null : id)
+        }}
         onCreate={(name) => categoryActions.add(name)}
       />
     </>
