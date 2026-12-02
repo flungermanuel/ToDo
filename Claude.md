@@ -156,6 +156,11 @@ Priorität: am Todo sichtbar.
 - Nicht in V3.0: Chatverlauf, Agenten, Tagesplanung, Unteraufgaben-Vorschläge, Sprache, Englisch,
   Uhrzeiten, Wiederholungen, Tray; Claude-Provider (optional) nicht umgesetzt
 
+## V3.1 (Tag v3.1.0)
+- Tagesansicht: Klick auf einen Kategorie-Chip unter dem Eingabefeld filtert die Liste (Todos des
+  Tages + Überfälliges) auf diese Kategorie, ohne Todos ohne Datum; zweiter Klick hebt auf.
+  Der Filter ist nur Ansicht (nicht gespeichert); die Wochenansicht hat ihn nicht
+
 ## Design
 - Systemschrift (-apple-system, "Segoe UI"), viel Weißraum, 12 px Eckenradius, dezente Schatten
 - Eigene schlanke Titelleiste, keine Standard-Windows-Optik
