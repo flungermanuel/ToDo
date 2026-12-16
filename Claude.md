@@ -135,7 +135,7 @@ Priorität: am Todo sichtbar.
   in Tages-/Wochenansicht mit Hut-Symbol, im Kalender als lila Ring
 - Windows-Installer mit App-Icon (`npm run dist`)
 
-## V2.0 (Datenbank und Fundament, Auftrag: docs/task-v2.md)
+## V2.0 (Datenbank und Fundament, Auftrag: docs/history/task-v2.md)
 - Speicherung in SQLite; beim ersten Start wird todo-data.json gesichert, übernommen, gegengeprüft
   und zu todo-data.migrated.json umbenannt. Schlägt das fehl, läuft die App mit JSON weiter
 - SqliteStorage schreibt nur geänderte Zeilen (Interface bleibt load/save des ganzen Stands)
@@ -146,7 +146,7 @@ Priorität: am Todo sichtbar.
 - CI (GitHub Actions) bei jedem Push, Release-Workflow bei Tag v* baut den Installer
 - Doku: README.md, docs/architecture.md, docs/decisions.md, docs/performance.md, docs/packaging.md
 
-## V3.0 (KI-Eingabe, Auftrag: docs/task-v3.md)
+## V3.0 (KI-Eingabe, Auftrag: docs/history/task-v3.md)
 - Eingabefeld im Todo-Widget und Schnellleiste per globalem Hotkey `Strg+Leerzeichen` (src/main/hotkey.ts): Freitext auf Deutsch → Vorschau-Karten
   für Todo, Deadline und Prüfung, die man ändert und bestätigt; danach „Rückgängig“
 - Deadline-Karte mit Schalter „Todo dazu anlegen“ (verknüpftes Todo)
