@@ -1,143 +1,217 @@
+<div align="center">
+
+<img src="build/icon.png" alt="FlungDo-Logo" width="96" />
+
 # FlungDo
 
+**Todos, Deadlines, Prüfungen und die Woche an einem Ort.**
+Eine ruhige Desktop-App für Windows mit lokaler KI-Eingabe, ohne Konto, Server oder Cloud.
+
 [![CI](https://github.com/flungermanuel/ToDo/actions/workflows/ci.yml/badge.svg)](https://github.com/flungermanuel/ToDo/actions/workflows/ci.yml)
+![Version](https://img.shields.io/badge/version-3.1.0-blue)
+![Plattform](https://img.shields.io/badge/plattform-Windows-0078D6)
+![Tests](https://img.shields.io/badge/tests-248-brightgreen)
 
-Eine ruhige, aufgeräumte Desktop-App für Windows, in der man Todos, Deadlines, Prüfungen
-und seine Woche an einem Ort plant, mit einer Optik, die sich an macOS orientiert.
-Läuft komplett lokal: kein Konto, kein Server, keine Cloud.
+[Funktionen](#funktionen) · [Highlights](#technische-highlights) · [Architektur](#architektur) ·
+[Schnellstart](#schnellstart) · [Dokumentation](#dokumentation)
 
-![FlungDo: Tagesansicht mit Kategorien, Deadlines, Prüfungen und Kalender](docs/screenshot.png)
+<img src="docs/screenshot.png" alt="FlungDo: Tagesansicht mit Kategorien, Deadlines, Prüfungen und Kalender" width="860" />
 
-Ein persönliches Lernprojekt mit Fokus auf saubere Architektur, nachvollziehbaren Code und
-Datensicherheit.
+</div>
+
+## Worum es geht
+
+Todos, Abgaben und Prüfungstermine landen im Studium schnell an drei verschiedenen Orten.
+FlungDo bringt sie auf einen Bildschirm: links der Tag oder die Woche, rechts Deadlines,
+Prüfungen und ein Kalender. Neue Einträge tippt man einfach als Satz:
+
+> *Freitag Abgabe Statistik, Mama anrufen, Prüfung Analysis am 12. Februar*
+
+Daraus werden drei Vorschläge (Deadline, Todo, Prüfung), die man prüft und mit einem Klick
+übernimmt. Die KI läuft dabei lokal, kein Text verlässt den Rechner.
+
+FlungDo ist ein persönliches Lernprojekt. Der Schwerpunkt liegt auf sauberer Architektur,
+nachvollziehbarem Code und darauf, dass nie Daten verloren gehen.
 
 ## Funktionen
 
-- **Todos** mit Priorität (5 Stufen), Unteraufgaben, Datum und farbigen **Kategorien**
-- **Deadlines** nach Fälligkeit sortiert, Überfälliges markiert, optional 1:1 mit einem Todo
-  verknüpft (Todo abhaken → Deadline erledigt)
-- **Prüfungen** mit Countdown
-- **Tages- und Wochenansicht** (Mo–So, Kalenderwoche nach ISO 8601), „Überfällig“ und
-  „Ohne Datum“, Fortschrittsbalken für den Tag
-- **Kalender-Widget** (Woche/Monat): Klick auf einen Tag öffnet seine Tagesansicht
-- **KI-Eingabe**: Freitext tippen, bestätigen, fertig (lokal über Ollama, siehe unten)
-- Löschen lässt sich ein paar Sekunden lang **rückgängig** machen
-- **Export und Import** der Daten als JSON-Datei, Import mit Nachfrage und automatischer Sicherung
-- Hell-/Dunkelmodus nach Systemeinstellung, eigene schlanke Titelleiste
-
-## Technik
-
-| Bereich | Wahl |
+| | |
 |---|---|
-| Desktop | Electron 45, gebaut mit electron-vite, Installer mit electron-builder |
-| Oberfläche | React 19, TypeScript, Tailwind CSS, Radix UI, Lucide Icons, Motion |
+| ✅ **Todos** | Priorität in 5 Stufen, Unteraufgaben, Datum, farbige Kategorien |
+| ⏰ **Deadlines** | nach Fälligkeit sortiert, Überfälliges markiert, optional mit einem Todo verknüpft |
+| 🎓 **Prüfungen** | mit Countdown, die nächste hervorgehoben |
+| 📅 **Tag & Woche** | Tagesansicht mit Fortschrittsbalken, Wochenansicht Mo–So (ISO-Kalenderwoche), Kalender-Widget |
+| ✨ **KI-Eingabe** | Freitext → Vorschau-Karten → Übernehmen, auch per `Strg+Leerzeichen` aus jedem Programm |
+| ↩️ **Rückgängig** | Löschen und KI-Übernahme lassen sich mit einem Klick zurücknehmen |
+| 💾 **Export / Import** | als JSON-Datei, mit Nachfrage und automatischer Sicherung |
+| 🌗 **Hell / Dunkel** | folgt der Systemeinstellung, eigene schlanke Titelleiste |
+
+<details>
+<summary><b>Screenshot der KI-Eingabe</b></summary>
+<br/>
+<img src="docs/screenshot-ki-eingabe.png" alt="Vorschau-Karten der KI-Eingabe" width="860" />
+</details>
+
+## Technische Highlights
+
+**1. Logik ohne Seiteneffekte.**
+Die ganze Fachlogik (`src/core`) besteht aus reinen Funktionen: `(Daten, Eingabe) → neue Daten`.
+Sie kennt weder React noch Dateien noch Electron, eine ESLint-Regel erzwingt das. Dadurch
+ließ sich in v2.0 die Speicherung von JSON auf SQLite umstellen, ohne eine Zeile Logik zu ändern.
+
+**2. Datenbank-Umstellung ohne Datenverlust.**
+Beim Update auf 2.0 wandern alle Daten in eine SQLite-Datenbank: sichern, in eine temporäre
+Datenbank schreiben, zurücklesen, vergleichen, erst dann umschalten. Scheitert ein Schritt,
+läuft die App mit den alten Daten weiter. → [Ablauf](docs/processes.md#6-übernahme-der-daten-aus-flungdo-1x)
+
+**3. KI, der man nicht blind vertraut.**
+Ein kleines lokales Modell (Ollama, `gemma3:4b`) liefert nur Rohtext. Prüfen, Datum rechnen
+(„übernächsten Freitag“) und Anlegen macht deterministischer, getesteter Code. Nichts wird ohne
+Bestätigung gespeichert. Die Modellwahl ist mit 40 Testsätzen gemessen.
+→ [Evaluation](docs/evaluation.md)
+
+**4. Gemessen statt geraten.**
+Mit 10.000 Todos war die App langsam. Die Messung zeigte: Engpass war das Rendern, nicht die
+Datenbank. Drei gezielte Änderungen brachten −65 % Startzeit und −91 % beim Umschalten.
+→ [Performance](docs/performance.md)
+
+**5. Ein Vertrag für jede Speicherung.**
+JSON- und SQLite-Speicherung bestehen dieselbe Testsuite. 248 Tests laufen in rund 3 Sekunden,
+ohne Electron, ohne Ollama, ohne Netzwerk, bei jedem Push auf GitHub Actions.
+→ [Tests und CI](docs/testing.md)
+
+## Architektur
+
+Drei Schichten, Abhängigkeiten nur nach unten. Die UI läuft in einem abgeschotteten
+Renderer-Prozess und erreicht Dateien und Datenbank nur über eine schmale IPC-Brücke.
+
+```mermaid
+flowchart TB
+    subgraph renderer["Renderer-Prozess · Chromium, kein Node"]
+        ui["<b>UI</b> · src/renderer<br/>React, Tailwind, Zustand"]
+        core["<b>Logik</b> · src/core<br/>reine Funktionen"]
+        ui --> core
+    end
+    bridge["<b>Preload</b> · window.api<br/>contextBridge, IPC"]
+    subgraph main["Main-Prozess · Node.js"]
+        storage["<b>Speicherung</b> · src/main/storage<br/>Interface Storage"]
+        ai["<b>KI-Dienst</b> · src/main/ai<br/>AiProvider"]
+    end
+    db[("SQLite<br/>flungdo.db")]
+    ollama["Ollama<br/>lokal, optional"]
+
+    ui --> bridge
+    bridge --> storage
+    bridge --> ai
+    storage --> db
+    ai --> ollama
+```
+
+Mehr dazu: [Architektur](docs/architecture.md) · [Datenmodell](docs/data-model.md) ·
+[Prozesse](docs/processes.md) · [Entscheidungen](docs/decisions.md)
+
+## Tech-Stack
+
+| Bereich | Technik |
+|---|---|
+| Desktop | Electron 45, electron-vite, electron-builder (NSIS-Installer) |
+| Oberfläche | React 19, TypeScript (strict), Tailwind CSS 4, Radix UI, Lucide Icons, Motion |
 | Speicherung | SQLite über das eingebaute `node:sqlite`, reines SQL ohne ORM |
-| KI-Eingabe | Ollama, lokal auf dem eigenen Rechner (Standardmodell `gemma3:4b`) |
-| Qualität | Vitest (Unit-, Vertrags- und Migrationstests), ESLint, Prettier, GitHub Actions |
+| KI | Ollama lokal, Standardmodell `gemma3:4b`, JSON-Schema für die Antwort |
+| Qualität | Vitest, ESLint, Prettier, GitHub Actions (CI und Release) |
 
-Drei strikt getrennte Schichten: **UI** (`src/renderer`), **Logik** aus reinen Funktionen
-(`src/core`) und **Speicherung** hinter einem kleinen Interface (`src/main/storage`). Die UI
-spricht nur über IPC mit dem Main-Prozess und kennt weder Dateien noch SQL.
+## Schnellstart
 
-Mehr dazu:
-- [Architektur](docs/architecture.md): Schichten, Datenfluss, Datenmodell, Migrationen
-- [Entscheidungen](docs/decisions.md): Warum Electron, SQLite, `node:sqlite`, kein ORM …
-- [Performance](docs/performance.md): Messungen mit 1.000 bis 10.000 Todos, vorher/nachher
-- [Evaluation](docs/evaluation.md): Welches Modell versteht deutsche Eingaben am besten
-- [Verpacken](docs/packaging.md): Installer, Tests, Stolpersteine
+### Benutzen
 
-## KI-Eingabe
+1. Installer von der [Releases-Seite](https://github.com/flungermanuel/ToDo/releases)
+   herunterladen und ausführen (keine Admin-Rechte nötig).
+2. Optional für die KI-Eingabe: [Ollama](https://ollama.com/download) installieren und
+   `ollama pull gemma3:4b` ausführen (rund 3,4 GB). Ohne Ollama funktioniert alles andere.
 
-Ein Eingabefeld im Todo-Widget (oder `Strg+Leerzeichen` von überall, auch aus anderen Programmen) nimmt Freitext auf Deutsch:
+Der Installer ist nicht signiert. Windows SmartScreen warnt deshalb beim ersten Start,
+weiter geht es über „Weitere Informationen → Trotzdem ausführen“.
 
-> Freitag Abgabe Statistik, Mama anrufen, Prüfung Analysis am 12. Februar
-
-Daraus entstehen drei Vorschau-Karten: eine **Deadline** (Abgabe Statistik, nächster Freitag),
-ein **Todo** (Mama anrufen) und eine **Prüfung** (Analysis, 12. Februar). Titel, Datum,
-Kategorie und Priorität lassen sich ändern, jede Karte kann entfernt werden. Erst „Übernehmen“
-legt etwas an, danach lässt sich alles mit einem Klick rückgängig machen. Bei einer Deadline
-kann ein verknüpftes Todo gleich mit angelegt werden.
-
-![Vorschau der KI-Eingabe](docs/screenshot-ki-eingabe.png)
-
-- **Lokal und privat.** Die Analyse läuft über [Ollama](https://ollama.com) auf diesem Rechner.
-  Deine Eingaben verlassen ihn nicht und werden weder gespeichert noch protokolliert.
-- **Der Code rechnet das Datum**, nicht das Modell: Das Modell schreibt nur „übernächsten
-  Freitag“ ab, `resolveDate` macht daraus den Kalendertag. Versteht der Code einen Ausdruck
-  nicht, steht auf der Karte „Datum fehlt“.
-- **Nichts geht verloren.** Ist Ollama nicht erreichbar, läuft in einen Timeout oder liefert
-  Unsinn, bleibt dein Text im Feld und es öffnet sich eine Karte mit dem Text als Titel.
-
-### Einrichtung
-
-1. [Ollama](https://ollama.com/download) installieren und starten (kein Konto nötig, es
-   genügt die lokale Installation).
-2. Das Standardmodell laden (rund 3,4 GB): `ollama pull gemma3:4b`
-3. In FlungDo unter Seitenleiste → KI-Eingabe prüfen, ob „Ollama erreichbar“ steht. Dort lässt
-   sich auch ein anderes installiertes Modell wählen.
-
-Ohne Ollama funktioniert alles andere in FlungDo unverändert.
-
-### Modellempfehlung
-
-Gemessen auf einem Laptop mit 16 GB RAM, nur CPU (Details: [Evaluation](docs/evaluation.md)):
-
-| Modell | komplett richtig (40 Sätze) | Dauer pro Eingabe |
-|---|---|---|
-| `gemma3:4b` (Standard) | 37 | rund 14 s |
-| `llama3.2:3b` | 31 | rund 5 s |
-
-Das erste Laden eines Modells dauert etwa 16 s, danach bleibt es 30 Minuten im Speicher.
-`llama3.2:3b` ist schneller, legt aber öfter doppelte oder falsche Karten an.
-
-## Datensicherheit
-
-- Jedes Speichern ist eine Transaktion: ganz oder gar nicht
-- Automatische Sicherungen vor jeder Migration, jedem Import und der Übernahme aus 1.x
-- Beim Update von 1.x werden die Daten aus der JSON-Datei übernommen, gegengeprüft und erst
-  dann umgestellt; die alte Datei bleibt als `todo-data.migrated.json` erhalten
-- Daten liegen in `%APPDATA%\FlungDo` und bleiben beim Deinstallieren erhalten
-
-## Installation
-
-Installer von der [Releases-Seite](https://github.com/flungermanuel/ToDo/releases) herunterladen
-und ausführen. FlungDo wird für den aktuellen Benutzer installiert (keine Admin-Rechte nötig).
-
-## Entwicklung
+### Entwickeln
 
 Voraussetzung: Node.js 24.
 
 ```bash
 npm install
-npm run dev         # App mit Hot Reload starten
-npm test            # Unit-Tests (Vitest)
-npm run typecheck   # TypeScript prüfen
-npm run lint        # ESLint
-npm run dist        # Windows-Installer nach dist/
+npm run dev          # App mit Hot Reload
+npm test             # 248 Tests
+npm run typecheck    # TypeScript
+npm run lint         # ESLint inkl. Architekturregel
+npm run dist         # Windows-Installer nach dist/
 ```
 
-Weitere Befehle:
+| Umgebungsvariable | Wirkung |
+|---|---|
+| `FLUNGDO_DATA_DIR=<ordner>` | anderer Datenordner, die echten Daten bleiben unberührt |
+| `FLUNGDO_AI=fake` | feste KI-Antworten statt Ollama (Entwicklung ohne Modell) |
+| `FLUNGDO_AI_MODEL=<name>` | anderes Ollama-Modell |
+| `FLUNGDO_STORAGE=json` | JSON statt SQLite (nur für Vergleichsmessungen) |
 
-```bash
-npm run bench                          # Speicherung messen (JSON vs. SQLite)
-node scripts/seed.mjs perf-data        # Testdaten mit 1.000/5.000/10.000 Todos
-node scripts/measure.mjs perf-data     # echte App messen (vorher npm run build)
-npm run eval -- --provider ollama --model gemma3:4b   # KI-Eingabe messen (braucht Ollama)
+## Projektstruktur
+
+```
+src/
+├── core/        Logik: reine Funktionen (Todos, Deadlines, Kalender, KI-Prüfung, Datum)
+├── main/        Main-Prozess: Start, IPC, Speicherung (SQLite/JSON), KI-Anbindung
+├── preload/     die einzige Brücke zwischen UI und Main
+├── renderer/    React-UI: Komponenten und Zustand
+└── shared/      Typen, die alle Schichten teilen
+docs/            Architektur, Prozesse, Datenmodell, Entscheidungen, Messungen
+eval/            40 Testsätze für die KI-Evaluation
+scripts/         Testdaten, Messungen, App-Icon
 ```
 
-Mit `FLUNGDO_DATA_DIR=<Ordner>` nutzt die App einen anderen Daten-Ordner, praktisch zum
-Ausprobieren, ohne die eigenen Daten anzufassen. `FLUNGDO_AI=fake` ersetzt Ollama durch feste
-Antworten (Entwicklung ohne Modell), `FLUNGDO_AI_MODEL=<name>` wählt ein anderes Modell.
-Die CI und `npm test` brauchen weder Ollama noch Netzwerk.
+## Versionen
+
+```mermaid
+timeline
+    title FlungDo von Oktober bis Dezember 2026
+    v1.0 : Todos, Deadlines, Unteraufgaben, Priorität
+    v1.1 : Kategorien, Seitenleiste
+    v1.2 : Tag- und Wochenansicht, Kalender
+    v1.3 : Prüfungen, Rückgängig, Installer
+    v2.0 : SQLite, Export/Import, Performance, CI
+    v3.0 : KI-Eingabe über Ollama, globaler Hotkey
+    v3.1 : Kategorie-Filter in der Tagesansicht
+```
+
+## Was ich dabei gelernt habe
+
+- **Architektur zahlt sich spät aus.** Die Trennung in reine Logik und austauschbare
+  Speicherung kostete am Anfang Zeit. In v2.0 und v3.0 sparte sie ein Vielfaches davon.
+- **Erst messen, dann optimieren.** Nach der Umstellung auf SQLite lag der Verdacht bei der
+  Datenbank. Der Engpass war aber das Rendern langer Listen.
+- **Datensicherheit ist ein Ablauf, kein Feature.** Sichern, schreiben, gegenprüfen, erst dann
+  umschalten. Und jeden Fehlerfall als Test.
+- **Ein Sprachmodell ist eine unzuverlässige Quelle.** Es darf Vorschläge machen, aber
+  rechnen, prüfen und speichern muss der Code.
 
 ## Bekannte Einschränkungen
 
-- **Nur Windows.** Der Code ist plattformunabhängig, gebaut und getestet wird aber nur für Windows.
-- **Unsignierter Installer.** Windows SmartScreen warnt beim ersten Start („Unbekannter
-  Herausgeber“), weiter über „Weitere Informationen → Trotzdem ausführen“.
-- **Kein Downgrade.** Nach dem Update auf 2.0 liegen die Daten in einer Datenbank; eine
-  wieder installierte 1.x findet sie nicht.
-- **Kein Sync.** Daten liegen nur auf diesem Rechner. Zum Umziehen: Export und Import.
-- **KI-Eingabe braucht Ollama** (separat installiert) und ist auf der CPU langsam: rund 14 s pro
-  Eingabe mit dem Standardmodell. Sie versteht nur Deutsch und noch keine Uhrzeiten.
-- `node:sqlite` gilt in Node 24 noch als experimentell (siehe [Entscheidungen](docs/decisions.md)).
+- Gebaut und getestet nur für Windows (der Code selbst ist plattformunabhängig)
+- Kein Sync zwischen Geräten. Zum Umziehen: Export und Import
+- Kein Downgrade von 2.x auf 1.x, weil die Daten dann in der Datenbank liegen
+- KI-Eingabe nur auf Deutsch, ohne Uhrzeiten, auf der CPU rund 14 s pro Eingabe
+- `node:sqlite` gilt in Node 24 noch als experimentell ([warum trotzdem](docs/decisions.md#4-nodesqlite-statt-better-sqlite3))
+
+## Dokumentation
+
+| | |
+|---|---|
+| [Architektur](docs/architecture.md) | Aufbau, Prozesse, Schichten, Sicherheit |
+| [Prozesse](docs/processes.md) | Abläufe als Sequenzdiagramme |
+| [Datenmodell](docs/data-model.md) | ER-Diagramm, Schema, Migrationen |
+| [Entscheidungen](docs/decisions.md) | 14 Entscheidungen mit Begründung |
+| [Tests und CI](docs/testing.md) | Teststrategie und Pipeline |
+| [Performance](docs/performance.md) · [Evaluation](docs/evaluation.md) · [Verpacken](docs/packaging.md) | Messungen und Installer |
+
+---
+
+<div align="center">
+<sub>Gebaut von Manuel Flunger · Electron · React · TypeScript · SQLite · Ollama</sub>
+</div>
