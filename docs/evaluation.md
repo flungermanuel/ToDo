@@ -1,5 +1,10 @@
 # Evaluation der KI-Eingabe
 
+> **Kurz gesagt:** Zwei lokale Modelle wurden mit 40 deutschen Sätzen gemessen.
+> **`gemma3:4b` ist komplett richtig in 37 von 40 Fällen** (`llama3.2:3b`: 31), braucht auf der
+> CPU aber rund 14 s pro Eingabe statt 5 s. Genauigkeit war wichtiger, deshalb ist `gemma3:4b`
+> der Standard. Wie die Eingabe intern abläuft: [Prozesse → KI-Eingabe](processes.md#4-ki-eingabe).
+
 Welches lokale Modell soll Freitext in Todos, Deadlines und Prüfungen umwandeln? Gemessen mit
 `npm run eval -- --provider ollama --model <name>` (Skript: `scripts/eval.mjs`, Fälle:
 `eval/cases.json`). Die Evaluation läuft nur manuell, nie in der CI.
@@ -103,5 +108,5 @@ Tempo vor Genauigkeit stellen.
   deutlich schneller.
 - Weitere Modelle (zum Beispiel `qwen2.5:3b`) wurden nicht gemessen. Wer eines testen will:
   `ollama pull <name>` und `npm run eval -- --provider ollama --model <name>`.
-- Das Claude-Modell aus dem optionalen Schritt 8 der Aufgabe ist nicht umgesetzt und nicht
-  gemessen.
+- Ein Cloud-Modell (optionaler Schritt 8 im [Auftrag zu v3.0](history/task-v3.md)) ist nicht
+  umgesetzt und nicht gemessen.

@@ -1,5 +1,10 @@
 # Performance
 
+> **Kurz gesagt:** Mit 10.000 Todos war die App nach der Umstellung auf SQLite spürbar
+> langsam. Der Engpass war nicht die Datenbank, sondern das Rendern langer Listen. Drei
+> gezielte Änderungen brachten bei 10.000 Todos **−65 % Startzeit** und **−91 % beim
+> Umschalten der Tagesansicht**; Speichern dauert jetzt rund 25 ms statt über 200 ms.
+
 Gemessen am 09.11.2026 auf Windows 11, Intel Core Ultra 7 155H, 16 GB RAM, Electron 45.1.0.
 Alle Werte sind Mediane, gerundet. Zwischen zwei Läufen schwanken sie um etwa ±20 %; bei
 kleinen Werten (unter 50 ms) ist das Rauschen größer als der Unterschied zwischen JSON und SQLite.
@@ -61,7 +66,7 @@ lässt Main Zeitmarken ausgeben.
 |---|---|---|
 | Lange Gruppen („Überfällig“, „Ohne Datum“) zeigen zuerst 50 Todos, Rest per „N weitere anzeigen“ | `TodoGroup.tsx` | Gleiches Muster wie „N ältere erledigte anzeigen“ bei den Deadlines. Virtualisierung hätte eine Library gebraucht und sich mit den Animationen gerieben. |
 | Deadline-Widget zeigt ein Fenster um heute: letzte 50 davor, nächste 50 ab heute | `DeadlineWidget.tsx` | Die Liste ist chronologisch: einfach die ersten 50 zu zeigen, hätte genau die kommenden Deadlines versteckt. |
-| SQLite schreibt nur geänderte Zeilen (Upsert/Delete), Interface bleibt `save(AppData)` | `SqliteStorage.ts`, `sqlite/diff.ts` | Der Mittelweg zwischen Variante A und B (siehe `docs/decisions.md`). |
+| SQLite schreibt nur geänderte Zeilen (Upsert/Delete), Interface bleibt `save(AppData)` | `SqliteStorage.ts`, `sqlite/diff.ts` | Der Mittelweg zwischen Variante A und B (siehe [Entscheidung 6](decisions.md#6-ganzer-datenstand-statt-einzelner-befehle)). |
 
 ## Nachher
 

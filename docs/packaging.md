@@ -1,4 +1,9 @@
-# Verpacken und Installer (FlungDo 2.0)
+# Verpacken und Installer
+
+> **Kurz gesagt:** `npm run dist` baut einen Windows-Installer ohne Admin-Rechte. Weil
+> `node:sqlite` in Electron eingebaut ist, braucht der Installer keinen nativen Code. Geprüft
+> wurden Build, Übernahme aus 1.x und Updates 1.3 → 2.0 → 3.0 mit echten Daten. Automatisch
+> gebaut wird der Installer bei jedem Versions-Tag ([Tests und CI](testing.md#4-ci-und-release)).
 
 `npm run dist` baut mit electron-builder einen NSIS-Installer nach
 `dist/FlungDo-Setup-<version>.exe` (Konfiguration: `electron-builder.yml`).
@@ -14,7 +19,7 @@ der Installer-Konfiguration nichts geändert werden:
 - Vite lässt `node:sqlite` automatisch aus dem Bundle heraus, weil es ein eingebautes
   Node-Modul ist (`out/main/index.js` enthält nur `require("node:sqlite")`)
 
-Mit `better-sqlite3` wäre genau hier die meiste Arbeit angefallen (siehe `docs/decisions.md`).
+Mit `better-sqlite3` wäre genau hier die meiste Arbeit angefallen (siehe [Entscheidung 4](decisions.md#4-nodesqlite-statt-better-sqlite3)).
 
 ## Ergebnisse
 
